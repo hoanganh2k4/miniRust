@@ -8,7 +8,7 @@ from typing import List, Optional, Union
 from codegen.JasminCode import JasminCode
 from codegen.Error import IllegalOperandException
 from utils.AST import (
-    IntType, FloatType, StringType, VoidType, StructType,
+    IntType, FloatType, StringType, VoidType, StructType, BoolType,
     IntLiteral, FloatLiteral, StringLiteral
 )
 from codegen.Utils import FunctionType, StructType as CodeGenStructType
@@ -17,6 +17,10 @@ from codegen.Utils import FunctionType, StructType as CodeGenStructType
 def is_int_type(in_type):
     """Check if type is int."""
     return type(in_type) is IntType
+
+def is_bool_type(in_type):
+    """Check if type is bool."""
+    return type(in_type) is BoolType
 
 def is_float_type(in_type):
     """Check if type is float."""
@@ -76,6 +80,8 @@ class Emitter:
         
         if is_int_type(in_type):
             return "I"
+        elif is_bool_type(in_type):
+            return "Z"
         elif is_float_type(in_type):
             return "F"
         elif is_string_type(in_type):
@@ -210,7 +216,7 @@ class Emitter:
             IllegalOperandException: If type is not supported
         """
         frame.push()
-        if is_int_type(in_type):
+        if is_int_type(in_type) or is_bool_type(in_type):
             return self.jvm.emitILOAD(index)
         elif is_float_type(in_type):
             return self.jvm.emitFLOAD(index)
@@ -237,7 +243,7 @@ class Emitter:
         """
         frame.pop()
 
-        if is_int_type(in_type):
+        if is_int_type(in_type) or is_bool_type(in_type):
             return self.jvm.emitISTORE(index)
         elif is_float_type(in_type):
             return self.jvm.emitFSTORE(index)
